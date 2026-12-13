@@ -6,7 +6,7 @@ html{
     position: fixed;
     width: 35px;
     height: 35px;
-    border: 1px solid #60A5FA;
+    border: 1px solid #fb7039;
     border-radius: 50%;
     background: rgba(59, 130, 246, 0.08);
     box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
@@ -22,9 +22,14 @@ html{
 .cursor-trail {
     position: fixed;
     border-radius: 50%;
-    background: #60A5FA;
-    box-shadow: 0 0 12px #3B82F6;
+    background: #fb7039;
+    box-shadow: 0 0 12px #fb7039;
     pointer-events: none;
     transform: translate(-50%, -50%);
     z-index: 9998;
+}
+
+::selection {
+  background-color: #fb7039;
+  color: #ffffff;
 }
