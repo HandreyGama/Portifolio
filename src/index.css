@@ -1,0 +1,30 @@
+html{ 
+  scroll-behavior: smooth;
+}
+
+.custom-cursor {
+    position: fixed;
+    width: 35px;
+    height: 35px;
+    border: 1px solid #60A5FA;
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.08);
+    box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+* {
+    cursor: none !important;
+}
+
+
+.cursor-trail {
+    position: fixed;
+    border-radius: 50%;
+    background: #60A5FA;
+    box-shadow: 0 0 12px #3B82F6;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    z-index: 9998;
+}
