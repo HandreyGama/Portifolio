@@ -1,6 +1,5 @@
 import EducationTimeline from "../components/education_timeline";
-import ParallaxCard from "../components/parallax_card";
-import { Flex,Grid,GridItem,Text } from "@chakra-ui/react";
+import { Flex,Text } from "@chakra-ui/react";
 
 export default function FormacoesSection(){
     return (

@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Flex,Stack,Text,Image } from "@chakra-ui/react";
+import { Box, Button, Flex,Stack,Text,Image } from "@chakra-ui/react";
 import avatar from "../assets/images/avatar.jpg"
 import { TypeAnimation } from "react-type-animation";
 

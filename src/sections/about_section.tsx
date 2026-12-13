@@ -1,7 +1,6 @@
 import Reveal from "../components/reveal";
 import AboutColapsable from "../components/about_colapsable";
-import { Accordion, Flex,Text, VStack } from "@chakra-ui/react";
-import { LuChevronDown } from "react-icons/lu";
+import { Flex,Text, VStack } from "@chakra-ui/react";
 import SplitText from "../components/split_text";
 export default function AboutSection(){
     return (
