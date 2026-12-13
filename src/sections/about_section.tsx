@@ -4,7 +4,7 @@ import { Flex,Text, VStack } from "@chakra-ui/react";
 import SplitText from "../components/split_text";
 export default function AboutSection(){
     return (
-        <Flex width="100%" bg="blackAlpha.950" gap="10px" id="about" alignItems="center" direction="column" justifyContent="center" height={{base:"auto",lg:"120vh"}} paddingX="10%" paddingY="5%">
+        <Flex width="100%" bg="#17121F" gap="10px" id="about" alignItems="center" direction="column" justifyContent="center" height={{base:"auto",lg:"120vh"}} paddingX="10%" paddingY="5%">
         <SplitText
             text="About Me"
             tag="h1"

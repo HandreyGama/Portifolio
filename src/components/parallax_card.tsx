@@ -33,19 +33,28 @@ export default function ParallaxCard({
   );
 
   return (
-    <motion.div
-      ref={ref}
-      style={{ y }}
-    >
+    <motion.div ref={ref} style={{ y }}>
       <Card.Root
-        bg="gray.900"
+        bg="#17121F"
         border="1px solid"
-        borderColor="whiteAlpha.200"
+        borderColor="#392B46"
         borderRadius="xl"
         p={4}
         gap={3}
+        transition="all 0.3s ease"
+        _hover={{
+          borderColor: "#A855F7",
+          boxShadow: "0 8px 30px rgba(168, 85, 247, 0.12)",
+        }}
       >
-        <Badge colorPalette="blue" width="fit-content">
+        <Badge
+          bg="#30243B"
+          color="#C084FC"
+          width="fit-content"
+          borderRadius="md"
+          px={2}
+          py={1}
+        >
           {period}
         </Badge>
 
@@ -54,12 +63,12 @@ export default function ParallaxCard({
             {title}
           </Heading>
 
-          <Text color="blue.300">
+          <Text color="#FF9B54" fontWeight="medium">
             {institution}
           </Text>
         </Stack>
 
-        <Text color="gray.400" fontSize="sm">
+        <Text color="#B8ADBF" fontSize="sm" lineHeight="1.7">
           {description}
         </Text>
       </Card.Root>

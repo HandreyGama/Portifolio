@@ -1,9 +1,9 @@
 import ProjectsGrid from "../components/project_grid";
-import { Flex,Text } from "@chakra-ui/react";
+import { Box, Flex,Text } from "@chakra-ui/react";
 
 export default function ProjectsSection(){
     return (
-        <Flex width="100%" id="projects" direction="column" alignItems="center" wrap="wrap-reverse" justifyContent="center" height={{base:"auto",lg:"130vh"}} paddingX="10%" paddingY="5%" bg="blackAlpha.950">
+        <Flex width="100%" boxShadow="inset 0 -20px 30px -25px #000000b4"id="projects" direction="column" alignItems="center" wrap="wrap-reverse" justifyContent="center" height={{base:"auto",lg:"250vh"}} paddingX="10%" paddingY="5%" bg="linear-gradient(#17121F,#000000)">
             <Flex width="100%" direction="column">
                 <Text
                     fontSize="4xl"

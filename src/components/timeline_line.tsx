@@ -33,7 +33,7 @@ export default function TimelineLine() {
         style={{
           height: "100%",
           width: "100%",
-          background: "#3B82F6",
+          background: "#ab12f2",
           scaleY,
           transformOrigin: "top",
         }}
