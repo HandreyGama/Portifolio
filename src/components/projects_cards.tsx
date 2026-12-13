@@ -5,7 +5,6 @@ import {
   Card,
   Flex,
   Text,
-  Image,
   Button
 } from "@chakra-ui/react";
 
