@@ -1,6 +1,5 @@
 'use client';
-import type { CSSProperties } from "react";
-import type  TweenVars  from "gsap";
+import type { CSSProperties, JSX } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -25,13 +24,13 @@ interface SplitTextProps {
     duration?: number;
     ease?: string;
     splitType?: string;
-    from?: TweenVars;
-    to?: TweenVars;
+    from?: gsap.TweenVars;
+    to?: gsap.TweenVars;
     style?: CSSProperties;
     threshold?: number;
     rootMargin?: string;
     textAlign?: CSSProperties["textAlign"];
-    tag?: keyof JSX.IntrinsicElements;
+    tag?: keyof Pick<JSX.IntrinsicElements, "p" | "div" | "span" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6">;
     staggerFrom?: StaggerOrigin;
     mask?: boolean;
     effect?: EffectType;
@@ -54,13 +53,15 @@ const KICK = 0.024;
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 const fontsAreLoaded = () => typeof document !== 'undefined' && (!document.fonts || document.fonts.status === 'loaded');
+const toHtmlElements = (elements: Element[]) =>
+  elements.filter((element): element is HTMLElement => element instanceof HTMLElement);
 
 const waveEase = (t: number) =>
     1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2);
 
 const getEffect = (effect: EffectType, em: number): {
-    from: TweenVars;
-    to: TweenVars;
+    from: gsap.TweenVars;
+    to: gsap.TweenVars;
     ease: string | ((progress: number) => number);
 } => {
   switch (effect) {
@@ -119,9 +120,9 @@ const SplitText = ({
   color,
   accentColor,
   onLetterAnimationComplete
-}) => {
-  const ref = useRef<HTMLElement>(null!);
-  const completedTextRef = useRef(null);
+}: SplitTextProps) => {
+  const ref = useRef<HTMLElement | null>(null);
+  const completedTextRef = useRef<string | null>(null);
   const onCompleteRef = useRef(onLetterAnimationComplete);
   const liveRef = useRef({ trigger, hoverEffect, accentColor });
   const [fontsLoaded, setFontsLoaded] = useState(fontsAreLoaded);
@@ -176,9 +177,10 @@ const SplitText = ({
             ? `-=${Math.abs(marginValue)}${marginUnit}`
             : `+=${marginValue}${marginUnit}`;
       const start = `top ${startPct}%${sign}`;
-      const unit = splitType.includes('chars') ? 'chars' : splitType.includes('words') ? 'words' : 'lines';
+      const unit: 'chars' | 'words' | 'lines' = splitType.includes('chars') ? 'chars' : splitType.includes('words') ? 'words' : 'lines';
 
       const em = parseFloat(getComputedStyle(el).fontSize) || 16;
+      const lift = em * 0.6;
       const custom = from !== undefined || to !== undefined;
       const look = getEffect(effect, em);
       const fromVars = custom ? { ...(from || DEFAULT_FROM) } : look.from;
@@ -210,7 +212,7 @@ const SplitText = ({
       }[] = [];
       const pointer = { x: 0, y: 0, inside: false };
 
-      const reveal = (initial, vars) => {
+      const reveal = (initial: boolean, vars?: gsap.TimelineVars) => {
         const accent = liveRef.current.accentColor;
         const tl = gsap.timeline(vars);
         tl.fromTo(
@@ -281,7 +283,7 @@ const SplitText = ({
         });
       };
 
-      const tick = now => {
+      const tick = (now: number) => {
         raf = 0;
         const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
         last = now;
@@ -322,13 +324,13 @@ const SplitText = ({
         raf = requestAnimationFrame(tick);
       };
 
-      const locate = e => {
+      const locate = (e: PointerEvent) => {
         const box = el.getBoundingClientRect();
         pointer.x = e.clientX - box.left;
         pointer.y = e.clientY - box.top;
       };
 
-      const onEnter = e => {
+      const onEnter = (e: PointerEvent) => {
         locate(e);
         pointer.inside = true;
         if (!revealed) return;
@@ -340,14 +342,14 @@ const SplitText = ({
           const now = performance.now();
           const speed = em * 9;
           const velocity = (em * 0.16) / KICK;
-          centers.forEach((center, index) => {
+          centers?.forEach((center, index) => {
             kicks.push({ index, velocity, at: now + (Math.abs(center.x - pointer.x) / speed) * 1000 });
           });
         }
         wake();
       };
 
-      const onMove = e => {
+      const onMove = (e: PointerEvent) => {
         locate(e);
         pointer.inside = true;
         if (!revealed || liveRef.current.hoverEffect !== 'lift') return;
@@ -374,8 +376,9 @@ const SplitText = ({
         charsClass: 'split-char',
         reduceWhiteSpace: false,
         onSplit: self => {
-          pieces = [self[unit], self.chars, self.words, self.lines].find(list => list.length) || [];
-          movers = mask && self.masks?.length === pieces.length ? self.masks : pieces;
+          const elements = [self[unit], self.chars, self.words, self.lines].find(list => list.length) || [];
+          pieces = toHtmlElements(elements);
+          movers = mask && self.masks.length === pieces.length ? toHtmlElements(self.masks) : pieces;
           order = gsap.utils.distribute({ each: delay / 1000, from: staggerFrom });
           centers = null;
           springs.length = 0;
@@ -458,7 +461,9 @@ const SplitText = ({
   return (
     <Tag
       key={text}
-      ref={ref}
+      ref={(element: HTMLElement | null) => {
+        ref.current = element;
+      }}
       className={`split-parent ${className}`}
       style={{
         textAlign,
