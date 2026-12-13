@@ -1,11 +1,48 @@
 'use client';
-
+import type { CSSProperties } from "react";
+import type  TweenVars  from "gsap";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText as GSAPSplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 
+type EffectType = "fade" | "blur" | "flip" | "pop" | "skew" | "wave" | "rise";
+
+type StaggerOrigin =
+    | "start"
+    | "center"
+    | "end"
+    | "edges"
+    | "random"
+    | number
+    | [number, number];
+
+interface SplitTextProps {
+    text: string;
+    className?: string;
+    delay?: number;
+    duration?: number;
+    ease?: string;
+    splitType?: string;
+    from?: TweenVars;
+    to?: TweenVars;
+    style?: CSSProperties;
+    threshold?: number;
+    rootMargin?: string;
+    textAlign?: CSSProperties["textAlign"];
+    tag?: keyof JSX.IntrinsicElements;
+    staggerFrom?: StaggerOrigin;
+    mask?: boolean;
+    effect?: EffectType;
+    trigger?: "view" | "load" | "hover" | "click";
+    loop?: boolean;
+    loopDelay?: number;
+    hoverEffect?: "none" | "lift" | "wave";
+    color?: string;
+    accentColor?: string;
+    onLetterAnimationComplete?: () => void;
+}
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
 
 const DEFAULT_FROM = { opacity: 0, y: 40 };
@@ -18,9 +55,14 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
 
 const fontsAreLoaded = () => typeof document !== 'undefined' && (!document.fonts || document.fonts.status === 'loaded');
 
-const waveEase = t => 1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2);
+const waveEase = (t: number) =>
+    1 - Math.cos(t * Math.PI * 1.5) * Math.pow(1 - t, 1.2);
 
-const getEffect = (effect, em) => {
+const getEffect = (effect: EffectType, em: number): {
+    from: TweenVars;
+    to: TweenVars;
+    ease: string | ((progress: number) => number);
+} => {
   switch (effect) {
     case 'fade':
       return { from: { opacity: 0 }, to: { opacity: 1 }, ease: 'power2.inOut' };
@@ -78,7 +120,7 @@ const SplitText = ({
   accentColor,
   onLetterAnimationComplete
 }) => {
-  const ref = useRef(null);
+  const ref = useRef<HTMLElement>(null!);
   const completedTextRef = useRef(null);
   const onCompleteRef = useRef(onLetterAnimationComplete);
   const liveRef = useRef({ trigger, hoverEffect, accentColor });
@@ -145,19 +187,27 @@ const SplitText = ({
       const settle = custom ? 'willChange' : 'transform,filter,willChange';
       const exit = Math.max(0.35, duration * 0.55);
 
-      let pieces = [];
-      let movers = [];
-      let order = gsap.utils.distribute({ each: delay / 1000, from: staggerFrom });
+      let pieces: HTMLElement[] = [];
+      let movers: HTMLElement[] = [];
+      let order = gsap.utils.distribute({
+          each: delay / 1000,
+          from: staggerFrom
+      });
       let revealed = completedTextRef.current === text;
-      let intro = null;
-      let busy = null;
-      let queued = null;
+      let intro: gsap.core.Timeline | null = null;
+      let busy: gsap.core.Timeline | null = null;
+      let queued: gsap.core.Tween | null = null;
       let raf = 0;
       let last = 0;
-      let centers = null;
-      const lift = em * 0.2;
-      const springs = [];
-      const kicks = [];
+      let centers: { x: number; y: number }[] | null = null;
+
+      const springs: { y: number; v: number }[] = [];
+
+      const kicks: {
+          index: number;
+          velocity: number;
+          at: number;
+      }[] = [];
       const pointer = { x: 0, y: 0, inside: false };
 
       const reveal = (initial, vars) => {
