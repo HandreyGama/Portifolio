@@ -1,23 +1,84 @@
-html{ 
+:root {
+  color-scheme: dark;
+  --font-body: "Roboto", sans-serif;
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.36);
+  --shadow-glow: 0 10px 32px rgba(168, 85, 247, 0.18);
+  --focus-ring: 0 0 0 3px rgba(192, 132, 252, 0.75);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
-.custom-cursor {
-    position: fixed;
-    width: 35px;
-    height: 35px;
-    border: 1px solid #fb7039;
-    border-radius: 50%;
-    background: rgba(59, 130, 246, 0.08);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);
-    pointer-events: none;
-    transform: translate(-50%, -50%);
-    z-index: 9999;
-}
-* {
-    cursor: none !important;
+body {
+  min-width: 320px;
+  margin: 0;
+  overflow-x: clip;
+  background: #08070a;
+  color: #f5f3f7;
+  font-family: var(--font-body);
+  font-size: clamp(0.94rem, 0.9rem + 0.2vw, 1.05rem);
+  line-height: 1.65;
+  letter-spacing: 0.005em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.text-gradient {
+  background: linear-gradient(100deg, #c084fc 0%, #fb7039 100%);
+  background-clip: text;
+  color: transparent;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.typewriter-caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.06em;
+  height: 0.84em;
+  margin-left: 0.08em;
+  vertical-align: -0.05em;
+  background: #c084fc;
+  animation: typewriter-blink 0.8s steps(2, start) infinite;
+}
+
+@keyframes typewriter-blink {
+  to {
+    visibility: hidden;
+  }
+}
 
 .cursor-trail {
     position: fixed;
@@ -29,7 +90,44 @@ html{
     z-index: 9998;
 }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  body * {
+    cursor: none !important;
+  }
+}
+
 ::selection {
   background-color: #fb7039;
   color: #ffffff;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-trail {
+    display: none;
+  }
+
+  .typewriter-caret::after {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .cursor-trail {
+    display: none;
+  }
 }

@@ -9,18 +9,18 @@ import FormacoesSection from "../sections/formacoes_section";
 import StackSection from "../sections/stack_section";
 import CustomCursor from "../components/cursor";
 
-export default function HomePage(){
+export default function HomePage() {
     return (
-        <Flex width="100%" flexDirection="column" height="100%">
-            <Navbar></Navbar>
-            <HomeSection></HomeSection>
-            <AboutSection></AboutSection>
-            <ProjectsSection></ProjectsSection>
-            <FormacoesSection></FormacoesSection>
-            <StackSection></StackSection>
-            <FloatingButton></FloatingButton>
+        <Flex width="100%" minWidth="0" flexDirection="column">
+            <Navbar />
+            <HomeSection />
+            <AboutSection />
+            <ProjectsSection />
+            <FormacoesSection />
+            <StackSection />
+            <FloatingButton />
             <CustomCursor />
-            <Footer></Footer>
+            <Footer />
         </Flex>
-    )
+    );
 }

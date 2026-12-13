@@ -28,8 +28,11 @@ export default function ScrollReveal({
     };
 
     useGSAP(() => {
+        const element = container.current;
+        if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
         gsap.fromTo(
-            container.current,
+            element,
             {
                 opacity: 0,
                 ...directions[direction]
@@ -44,14 +47,14 @@ export default function ScrollReveal({
                 scrollTrigger: {
                     trigger: container.current,
                     start: "top 85%",
-                    toggleActions: "play none none reverse"
+                    once: true
                 }
             }
         );
-    }, { scope: container, dependencies: [delay, direction] });
+    }, { scope: container, dependencies: [delay, direction], revertOnUpdate: true });
 
     return (
-        <div ref={container}>
+        <div ref={container} style={{ width: "100%", height: "100%" }}>
             {children}
         </div>
     );

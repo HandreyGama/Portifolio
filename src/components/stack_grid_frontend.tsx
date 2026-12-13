@@ -17,7 +17,7 @@ export default function StackGridFrontend(){
                 <Stack minHeight="112px" gap={3} align="center"
                     justify="center">
                     <BsTypescript color="#3178C6" size={50}></BsTypescript>
-                    <Text color="gray.200" fontSize="sm" fontWeight="medium">Typescript</Text>
+                    <Text color="gray.200" fontSize="sm" fontWeight="medium">TypeScript</Text>
                 </Stack>
             </GridItem>
             <GridItem>

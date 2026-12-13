@@ -9,7 +9,7 @@ export default function StackGridDatabase(){
                 <Stack minHeight="112px" gap={3} align="center"
                 justify="center">
                     <BiLogoPostgresql color="#4169E1" size={50}/>
-                    <Text color="gray.200" fontSize="sm" fontWeight="medium">Postgres</Text>
+                    <Text color="gray.200" fontSize="sm" fontWeight="medium">PostgreSQL</Text>
                 </Stack>
                 
             </GridItem>
@@ -25,7 +25,7 @@ export default function StackGridDatabase(){
                 <Stack minHeight="112px" gap={3} align="center"
                 justify="center">
                     <SiSqlite color="#003B57" size={50}/>
-                    <Text color="gray.200" fontSize="sm" fontWeight="medium">Sqlite3</Text>
+                    <Text color="gray.200" fontSize="sm" fontWeight="medium">SQLite</Text>
                 </Stack>
               
             </GridItem>

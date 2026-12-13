@@ -2,8 +2,8 @@ import HomePage from "./pages/Home"
 
 function App() {
   return (
-    <main style={{width:"w-full",height:"auto"}}>
-      <HomePage ></HomePage>
+    <main style={{ width: "100%", minHeight: "100%" }}>
+      <HomePage />
     </main>
   )
 }

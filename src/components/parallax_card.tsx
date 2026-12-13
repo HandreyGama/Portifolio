@@ -1,7 +1,11 @@
 
 import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { Card, Stack, Heading, Text, Badge } from "@chakra-ui/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface ParallaxCardProps {
   title: string;
@@ -21,19 +25,28 @@ export default function ParallaxCard({
 
   const ref = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
+  useGSAP(() => {
+    const element = ref.current;
+    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const y = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [speed, -speed]
-  );
+    gsap.fromTo(
+      element,
+      { y: speed },
+      {
+        y: -speed,
+        ease: "none",
+        scrollTrigger: {
+          trigger: element,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.7
+        }
+      }
+    );
+  }, { scope: ref, dependencies: [speed], revertOnUpdate: true });
 
   return (
-    <motion.div ref={ref} style={{ y }}>
+    <div ref={ref}>
       <Card.Root
         bg="#17121F"
         border="1px solid"
@@ -41,10 +54,11 @@ export default function ParallaxCard({
         borderRadius="xl"
         p={4}
         gap={3}
-        transition="all 0.3s ease"
+        transition="transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease"
         _hover={{
+          transform: "translateY(-4px)",
           borderColor: "#A855F7",
-          boxShadow: "0 8px 30px rgba(168, 85, 247, 0.12)",
+          boxShadow: "var(--shadow-glow)",
         }}
       >
         <Badge
@@ -72,6 +86,6 @@ export default function ParallaxCard({
           {description}
         </Text>
       </Card.Root>
-    </motion.div>
+    </div>
   );
 }

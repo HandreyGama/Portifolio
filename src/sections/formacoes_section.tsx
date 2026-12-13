@@ -1,77 +1,108 @@
 
 import EducationTimeline from "../components/education_timeline";
-import { Box, Flex, Text } from "@chakra-ui/react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { Box, Flex, Image, Text } from "@chakra-ui/react";
 import { useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import Background from "../assets/images/background_projects.jpg";
+import Reveal from "../components/reveal";
 
-const MotionBox = motion.create(Box);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function FormacoesSection() {
-    const ref = useRef<HTMLDivElement>(null);
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const backgroundRef = useRef<HTMLImageElement>(null);
 
-    const { scrollYProgress } = useScroll({
-        target: ref,
-        offset: ["start end", "end start"],
-    });
+    useGSAP(() => {
+        const section = sectionRef.current;
+        const background = backgroundRef.current;
+        if (!section || !background || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Movimenta o background em uma velocidade diferente do conteúdo
-    const backgroundY = useTransform(
-        scrollYProgress,
-        [0, 1],
-        ["-15%", "15%"]
-    );
+        gsap.to(background, {
+            yPercent: 12,
+            ease: "none",
+            scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.7
+            }
+        });
+
+        gsap.fromTo(background,
+            { scale: 1.16, autoAlpha: 0 },
+            {
+                scale: 1,
+                autoAlpha: 1,
+                duration: 1.2,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 80%",
+                    toggleActions: "play none none reverse"
+                }
+            }
+        );
+    }, { scope: sectionRef });
 
     return (
         <Flex
-            ref={ref}
+            ref={sectionRef}
             position="relative"
             overflow="hidden"
             width="100%"
-            gap="60px"
-            id="formacoes"
+            minWidth="0"
+            gap={8}
+            id="education"
             alignItems="center"
             direction="column"
             justifyContent="center"
-            minHeight={{ base: "100vh", lg: "200vh" }}
-            paddingX="10%"
-            paddingY="5%"
+            minHeight={{ base: "auto", lg: "130vh" }}
+            paddingX={{ base: "6%", lg: "10%" }}
+            paddingY={{ base: 16, lg: 24 }}
         >
-            {/* Background com parallax */}
-            <MotionBox
+            <Image
+                ref={backgroundRef}
                 position="absolute"
-                inset="-20% 0"
+                top="-20%"
+                left={0}
                 width="100%"
                 height="140%"
-                backgroundImage={`url(${Background})`}
-                backgroundSize="cover"
-                backgroundPosition="center"
-                style={{ y: backgroundY }}
+                src={Background}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                objectFit="cover"
+                objectPosition="center"
+                aria-hidden="true"
                 zIndex={0}
                 pointerEvents="none"
             />
 
-            {/* Camada escura para melhorar a leitura */}
             <Box
                 position="absolute"
                 inset={0}
-                bg="rgba(8, 7, 10, 0.65)"
+                bg="linear-gradient(180deg, rgba(8, 7, 10, 0.68), rgba(23, 18, 31, 0.78))"
+                aria-hidden="true"
                 zIndex={1}
                 pointerEvents="none"
             />
 
-            {/* Conteúdo */}
-            <Box position="relative" zIndex={2} width="100%">
-                <Text
-                    fontSize="4xl"
-                    fontWeight="bold"
-                    color="white"
-                    fontFamily="'Plus Jakarta Sans', sans-serif"
-                    textAlign="center"
-                    marginBottom="60px"
-                >
-                    Formações
-                </Text>
+            <Box position="relative" zIndex={2} width="100%" maxWidth="1280px">
+                <Reveal>
+                    <Text
+                        as="h2"
+                        fontSize="4xl"
+                        fontWeight="bold"
+                        color="white"
+                        fontFamily="var(--font-display)"
+                        textAlign="center"
+                        marginBottom={{ base: 10, md: 14 }}
+                    >
+                        Education & Training
+                    </Text>
+                </Reveal>
 
                 <EducationTimeline />
             </Box>

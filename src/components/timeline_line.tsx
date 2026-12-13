@@ -1,25 +1,63 @@
 
 import { Box } from "@chakra-ui/react";
-import { motion, useScroll, useSpring } from "framer-motion";
 import { useRef } from "react";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(useGSAP);
 
 export default function TimelineLine() {
-  const ref = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start center", "end center"],
-  });
+  useGSAP(() => {
+    const line = lineRef.current;
+    const track = trackRef.current;
+    const trigger = track?.parentElement;
+    if (!line || !track || !trigger) return;
 
-  const scaleY = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(line, { scaleY: 1 });
+      return;
+    }
+
+    gsap.set(line, { scaleY: 0, transformOrigin: "top center" });
+    const setProgress = gsap.quickSetter(line, "scaleY");
+    let frame = 0;
+    let active = true;
+    const updateProgress = () => {
+      frame = 0;
+      if (!active) return;
+
+      const bounds = trigger.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+      const progress = gsap.utils.clamp(
+        0,
+        1,
+        (viewportHeight * 0.85 - bounds.top) / (bounds.height + viewportHeight * 0.5)
+      );
+      setProgress(progress);
+    };
+    const scheduleUpdate = () => {
+      if (frame === 0) frame = requestAnimationFrame(updateProgress);
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    scheduleUpdate();
+    void document.fonts.ready.then(scheduleUpdate);
+
+    return () => {
+      active = false;
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, { scope: trackRef });
 
   return (
     <Box
-      ref={ref}
+      ref={trackRef}
       position="absolute"
       left={{base:"10px",lg:"50%"}}
       top="0"
@@ -29,14 +67,13 @@ export default function TimelineLine() {
       bg="whiteAlpha.200"
       borderRadius="full"
     >
-      <motion.div
-        style={{
-          height: "100%",
-          width: "100%",
-          background: "#ab12f2",
-          scaleY,
-          transformOrigin: "top",
-        }}
+      <Box
+        ref={lineRef}
+        width="100%"
+        height="100%"
+        bg="#A855F7"
+        borderRadius="full"
+        transformOrigin="top center"
       />
     </Box>
   );
