@@ -8,7 +8,6 @@ export default function AboutSection() {
         <Flex
             width="100%"
             minWidth="0"
-            bg="radial-gradient(ellipse at 10% 20%, rgba(168, 85, 247, 0.1), transparent 38%), #17121F"
             gap={6}
             id="about"
             alignItems="center"
@@ -29,7 +28,7 @@ export default function AboutSection() {
             />
             <Reveal>
                 <Text color="gray.300" textAlign="center" maxWidth="48rem" fontSize="md" fontStyle="italic">
-                    Interested in learning new ways to develop solutions.
+                    "Interested in learning new ways to develop solutions."
                 </Text>
             </Reveal>
             <Flex width="100%" maxWidth="1280px" minWidth="0" direction={{ base: "column", lg: "row" }} gap={{ base: 6, lg: 10 }}>
