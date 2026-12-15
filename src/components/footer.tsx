@@ -1,4 +1,10 @@
 import { Box, Flex, Link, Text, VStack } from "@chakra-ui/react";
+import { useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const navigation = [
     { href: "#home", label: "Home" },
@@ -9,9 +15,36 @@ const navigation = [
 ];
 
 export default function Footer() {
+    const footerRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+
+    useGSAP(() => {
+        const footer = footerRef.current;
+        const content = contentRef.current;
+        if (!footer || !content || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        gsap.fromTo(
+            content.children,
+            { autoAlpha: 0, y: 18 },
+            {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.65,
+                stagger: 0.1,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: footer,
+                    start: "top 92%",
+                    once: true
+                }
+            }
+        );
+    }, { scope: footerRef });
+
     return (
-        <Box as="footer" width="100%" bg="gray.900" borderTop="1px solid" borderColor="gray.700">
+        <Box ref={footerRef} as="footer" width="100%" bg="gray.900" borderTop="1px solid" borderColor="gray.700">
             <Flex
+                ref={contentRef}
                 width="100%"
                 maxWidth="1280px"
                 marginX="auto"

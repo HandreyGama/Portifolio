@@ -1,5 +1,11 @@
 import StackGrid from "../components/stack_grid";
 import { Badge, Flex, Stack, Text } from "@chakra-ui/react";
+import { useRef } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const coreStack = [
     "Python",
@@ -12,8 +18,35 @@ const coreStack = [
 ];
 
 export default function StackSection() {
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const introRef = useRef<HTMLDivElement>(null);
+
+    useGSAP(() => {
+        const section = sectionRef.current;
+        const intro = introRef.current;
+        if (!section || !intro || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        gsap.fromTo(
+            intro.children,
+            { autoAlpha: 0, y: 18 },
+            {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.65,
+                stagger: 0.1,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 82%",
+                    once: true
+                }
+            }
+        );
+    }, { scope: sectionRef });
+
     return (
         <Flex
+            ref={sectionRef}
             width="100%"
             minWidth="0"
             bg="radial-gradient(ellipse at 15% 15%, rgba(168, 85, 247, 0.1), transparent 36%), linear-gradient(#17121F, #08070A)"
@@ -26,7 +59,7 @@ export default function StackSection() {
             paddingX={{ base: "6%", lg: "10%" }}
             paddingY={{ base: 16, lg: 24 }}
         >
-            <Stack width="100%" maxWidth="1280px" gap={4}>
+            <Stack ref={introRef} width="100%" maxWidth="1280px" gap={4}>
                 <Text
                     as="h2"
                     fontSize="4xl"

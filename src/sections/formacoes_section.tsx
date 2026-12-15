@@ -6,7 +6,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Background from "../assets/images/background_projects.jpg";
-import Reveal from "../components/reveal";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -19,19 +18,29 @@ export default function FormacoesSection() {
         const background = backgroundRef.current;
         if (!section || !background || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-        gsap.to(background, {
-            yPercent: 12,
-            ease: "none",
-            scrollTrigger: {
-                trigger: section,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 0.7
-            }
-        });
+        gsap.set(background, { force3D: true, willChange: "transform,opacity" });
+
+        const parallaxMotion = gsap.matchMedia();
+        const addBackgroundParallax = (yPercent: number) => {
+            gsap.to(background, {
+                yPercent,
+                force3D: true,
+                willChange: "transform",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.7,
+                    invalidateOnRefresh: true
+                }
+            });
+        };
+        parallaxMotion.add("(max-width: 768px)", () => addBackgroundParallax(7));
+        parallaxMotion.add("(min-width: 769px)", () => addBackgroundParallax(15));
 
         gsap.fromTo(background,
-            { scale: 1.16, autoAlpha: 0 },
+            { scale: 1.16, autoAlpha: 0, force3D: true },
             {
                 scale: 1,
                 autoAlpha: 1,
@@ -40,10 +49,15 @@ export default function FormacoesSection() {
                 scrollTrigger: {
                     trigger: section,
                     start: "top 80%",
-                    toggleActions: "play none none reverse"
+                    once: true,
+                    invalidateOnRefresh: true
                 }
             }
         );
+
+        return () => {
+            parallaxMotion.revert();
+        };
     }, { scope: sectionRef });
 
     return (
@@ -58,7 +72,7 @@ export default function FormacoesSection() {
             alignItems="center"
             direction="column"
             justifyContent="center"
-            minHeight={{ base: "auto", lg: "130vh" }}
+            minHeight={{ base: "auto", lg: "130svh" }}
             paddingX={{ base: "6%", lg: "10%" }}
             paddingY={{ base: 16, lg: 24 }}
         >
@@ -90,19 +104,17 @@ export default function FormacoesSection() {
             />
 
             <Box position="relative" zIndex={2} width="100%" maxWidth="1280px">
-                <Reveal>
-                    <Text
-                        as="h2"
-                        fontSize="4xl"
-                        fontWeight="bold"
-                        color="white"
-                        fontFamily="var(--font-display)"
-                        textAlign="center"
-                        marginBottom={{ base: 10, md: 14 }}
-                    >
-                        Education & Training
-                    </Text>
-                </Reveal>
+                <Text
+                    as="h2"
+                    fontSize="4xl"
+                    fontWeight="bold"
+                    color="white"
+                    fontFamily="var(--font-display)"
+                    textAlign="center"
+                    marginBottom={{ base: 10, md: 14 }}
+                >
+                    Education & Training
+                </Text>
 
                 <EducationTimeline />
             </Box>

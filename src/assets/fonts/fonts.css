@@ -8,6 +8,13 @@
 }
 
 @font-face {
+    font-family: "Caveat";
+    src: url("./Caveat-VariableFont_wght.ttf") format("truetype");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
     font-family: "Roboto";
     src: url("./Plus_Jakarta_Sans,Roboto/Roboto/Roboto-VariableFont_wdth,wght.ttf") format("truetype");
     font-weight: 100 900;

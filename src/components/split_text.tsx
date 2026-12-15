@@ -37,7 +37,6 @@ interface SplitTextProps {
     trigger?: "view" | "load" | "hover" | "click";
     loop?: boolean;
     loopDelay?: number;
-    hoverEffect?: "none" | "lift" | "wave";
     color?: string;
     accentColor?: string;
     onLetterAnimationComplete?: () => void;
@@ -46,9 +45,6 @@ gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
 
 const DEFAULT_FROM = { opacity: 0, y: 40 };
 const DEFAULT_TO = { opacity: 1, y: 0 };
-const STIFFNESS = 180;
-const DAMPING = 19;
-const KICK = 0.024;
 
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -116,7 +112,6 @@ const SplitText = ({
   trigger = 'view',
   loop = false,
   loopDelay = 1.5,
-  hoverEffect = 'none',
   color,
   accentColor,
   onLetterAnimationComplete
@@ -124,13 +119,13 @@ const SplitText = ({
   const ref = useRef<HTMLElement | null>(null);
   const completedTextRef = useRef<string | null>(null);
   const onCompleteRef = useRef(onLetterAnimationComplete);
-  const liveRef = useRef({ trigger, hoverEffect, accentColor });
+  const liveRef = useRef({ trigger, accentColor });
   const [fontsLoaded, setFontsLoaded] = useState(fontsAreLoaded);
   const [ready, setReady] = useState(false);
 
   useIsoLayoutEffect(() => {
     onCompleteRef.current = onLetterAnimationComplete;
-    liveRef.current = { trigger, hoverEffect, accentColor };
+    liveRef.current = { trigger, accentColor };
   });
 
   useEffect(() => {
@@ -180,7 +175,6 @@ const SplitText = ({
       const unit: 'chars' | 'words' | 'lines' = splitType.includes('chars') ? 'chars' : splitType.includes('words') ? 'words' : 'lines';
 
       const em = parseFloat(getComputedStyle(el).fontSize) || 16;
-      const lift = em * 0.6;
       const custom = from !== undefined || to !== undefined;
       const look = getEffect(effect, em);
       const fromVars = custom ? { ...(from || DEFAULT_FROM) } : look.from;
@@ -190,7 +184,6 @@ const SplitText = ({
       const exit = Math.max(0.35, duration * 0.55);
 
       let pieces: HTMLElement[] = [];
-      let movers: HTMLElement[] = [];
       let order = gsap.utils.distribute({
           each: delay / 1000,
           from: staggerFrom
@@ -199,18 +192,6 @@ const SplitText = ({
       let intro: gsap.core.Timeline | null = null;
       let busy: gsap.core.Timeline | null = null;
       let queued: gsap.core.Tween | null = null;
-      let raf = 0;
-      let last = 0;
-      let centers: { x: number; y: number }[] | null = null;
-
-      const springs: { y: number; v: number }[] = [];
-
-      const kicks: {
-          index: number;
-          velocity: number;
-          at: number;
-      }[] = [];
-      const pointer = { x: 0, y: 0, inside: false };
 
       const reveal = (initial: boolean, vars?: gsap.TimelineVars) => {
         const accent = liveRef.current.accentColor;
@@ -272,94 +253,9 @@ const SplitText = ({
         queued = loop ? gsap.delayedCall(loopDelay, cycle) : null;
       };
 
-      const measure = () => {
-        const box = el.getBoundingClientRect();
-        centers = movers.map((node, i) => {
-          const rect = node.getBoundingClientRect();
-          return {
-            x: rect.left + rect.width / 2 - box.left,
-            y: rect.top + rect.height / 2 - box.top - (springs[i]?.y || 0)
-          };
-        });
-      };
-
-      const tick = (now: number) => {
-        raf = 0;
-        const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
-        last = now;
-        const spots = liveRef.current.hoverEffect === 'lift' && pointer.inside && revealed ? centers : null;
-        const radius = em * 1.15;
-        let moving = false;
-        for (let k = kicks.length - 1; k >= 0; k--) {
-          if (now < kicks[k].at) continue;
-          const spring = springs[kicks[k].index];
-          if (spring) spring.v -= kicks[k].velocity;
-          kicks.splice(k, 1);
-        }
-        movers.forEach((node, i) => {
-          const spring = springs[i] || (springs[i] = { y: 0, v: 0 });
-          const spot = spots?.[i];
-          let target = 0;
-          if (spot) {
-            const dx = (spot.x - pointer.x) / radius;
-            const dy = (spot.y - pointer.y) / (radius * 1.4);
-            target = -lift * Math.exp(-(dx * dx + dy * dy) * 0.5);
-          }
-          spring.v += (STIFFNESS * (target - spring.y) - DAMPING * spring.v) * dt;
-          spring.y += spring.v * dt;
-          if (Math.abs(target - spring.y) < 0.02 && Math.abs(spring.v) < 0.05) {
-            spring.y = target;
-            spring.v = 0;
-          } else {
-            moving = true;
-          }
-          node.style.translate = Math.abs(spring.y) > 0.01 ? `0 ${spring.y.toFixed(2)}px` : '';
-        });
-        if (moving || kicks.length) raf = requestAnimationFrame(tick);
-      };
-
-      const wake = () => {
-        if (raf) return;
-        last = performance.now();
-        raf = requestAnimationFrame(tick);
-      };
-
-      const locate = (e: PointerEvent) => {
-        const box = el.getBoundingClientRect();
-        pointer.x = e.clientX - box.left;
-        pointer.y = e.clientY - box.top;
-      };
-
-      const onEnter = (e: PointerEvent) => {
-        locate(e);
-        pointer.inside = true;
+      const onEnter = () => {
         if (!revealed) return;
-        const live = liveRef.current;
-        if (live.trigger === 'hover') cycle();
-        if (live.hoverEffect === 'none') return;
-        measure();
-        if (live.hoverEffect === 'wave') {
-          const now = performance.now();
-          const speed = em * 9;
-          const velocity = (em * 0.16) / KICK;
-          centers?.forEach((center, index) => {
-            kicks.push({ index, velocity, at: now + (Math.abs(center.x - pointer.x) / speed) * 1000 });
-          });
-        }
-        wake();
-      };
-
-      const onMove = (e: PointerEvent) => {
-        locate(e);
-        pointer.inside = true;
-        if (!revealed || liveRef.current.hoverEffect !== 'lift') return;
-        if (!centers) measure();
-        wake();
-      };
-
-      const onLeave = () => {
-        pointer.inside = false;
-        wake();
+        if (liveRef.current.trigger === 'hover') cycle();
       };
 
       const onClick = () => {
@@ -378,11 +274,7 @@ const SplitText = ({
         onSplit: self => {
           const elements = [self[unit], self.chars, self.words, self.lines].find(list => list.length) || [];
           pieces = toHtmlElements(elements);
-          movers = mask && self.masks.length === pieces.length ? toHtmlElements(self.masks) : pieces;
           order = gsap.utils.distribute({ each: delay / 1000, from: staggerFrom });
-          centers = null;
-          springs.length = 0;
-          kicks.length = 0;
           if (busy && busy !== intro) {
             busy.kill();
             busy = null;
@@ -409,21 +301,13 @@ const SplitText = ({
       if (revealed) queue();
 
       el.addEventListener('pointerenter', onEnter);
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerleave', onLeave);
       el.addEventListener('click', onClick);
 
       return () => {
-        cancelAnimationFrame(raf);
         queued?.kill();
         busy?.kill();
         el.removeEventListener('pointerenter', onEnter);
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerleave', onLeave);
         el.removeEventListener('click', onClick);
-        movers.forEach(node => {
-          node.style.translate = '';
-        });
         ScrollTrigger.getAll().forEach(st => {
           if (st.trigger === el) st.kill();
         });
@@ -456,7 +340,7 @@ const SplitText = ({
 
   const Tag = tag || 'p';
   const clip =
-    hoverEffect === 'none' && (from !== undefined || to !== undefined || effect === 'rise' || effect === 'fade');
+    from !== undefined || to !== undefined || effect === 'rise' || effect === 'fade';
 
   return (
     <Tag

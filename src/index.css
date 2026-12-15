@@ -18,6 +18,27 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6rem;
+  scrollbar-width: thin;
+  scrollbar-color: #a855f7 #17121f;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #17121f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a855f7;
+  border: 2px solid #17121f;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #c084fc;
 }
 
 body {
@@ -80,6 +101,12 @@ button {
   }
 }
 
+@property --cursor-hover-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
 .cursor-trail {
     position: fixed;
     border-radius: 50%;
@@ -88,6 +115,11 @@ button {
     pointer-events: none;
     transform: translate(-50%, -50%);
     z-index: 9998;
+    --cursor-hover-scale: 1;
+}
+.cursor-trail.hovering {
+  --cursor-hover-scale: 1.1;
+  transition: --cursor-hover-scale 0.2s ease;
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

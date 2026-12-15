@@ -1,7 +1,12 @@
 import { Box, Flex, Link, Text } from "@chakra-ui/react";
 import { ActivityCalendar } from "react-activity-calendar";
 import { LuFlame, LuFolderGit2, LuTrophy, LuUsersRound } from "react-icons/lu";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface Contribution {
     date: string;
@@ -103,6 +108,7 @@ function getStreaks(contributions: Contribution[]) {
 }
 
 export default function GitHubContributions() {
+    const sectionRef = useRef<HTMLDivElement>(null);
     const [data, setData] = useState<ContributionsResponse | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
@@ -215,8 +221,31 @@ export default function GitHubContributions() {
         { label: "Followers", value: profileStats?.followers, icon: LuUsersRound, gradient: true }
     ];
 
+    useGSAP(() => {
+        const section = sectionRef.current;
+        if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        gsap.fromTo(
+            section.querySelectorAll<HTMLElement>(".github-activity-reveal"),
+            { autoAlpha: 0, y: 16 },
+            {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.6,
+                stagger: 0.08,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 90%",
+                    once: true
+                }
+            }
+        );
+    }, { scope: sectionRef });
+
     return (
         <Flex
+            ref={sectionRef}
             as="section"
             id="github-activity"
             width="100%"
@@ -237,6 +266,7 @@ export default function GitHubContributions() {
                     marginBottom={{ base: 4, md: 5 }}
                 >
                     <Text
+                        className="github-activity-reveal"
                         color="white"
                         fontSize="clamp(1.15rem, 1.8vw, 1.5rem)"
                         fontWeight="semibold"
@@ -247,6 +277,7 @@ export default function GitHubContributions() {
                             : "GitHub Contributions"}
                     </Text>
                     <Link
+                        className="github-activity-reveal"
                         href="https://github.com/HandreyGama"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -316,6 +347,7 @@ export default function GitHubContributions() {
                             <Flex
                                 as="li"
                                 key={stat.label}
+                                className="github-activity-reveal"
                                 alignItems="center"
                                 gap={{ base: 2, md: 3 }}
                                 minWidth="0"

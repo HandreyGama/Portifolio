@@ -28,6 +28,7 @@ export default function ProjectsGrid() {
     const [direction, setDirection] = useState<1 | -1>(1);
     const [loadError, setLoadError] = useState(false);
     const carouselRef = useRef<HTMLDivElement>(null);
+    const introRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         async function fetchRepos() {
@@ -71,6 +72,28 @@ export default function ProjectsGrid() {
         revertOnUpdate: true
     });
 
+    useGSAP(() => {
+        const intro = introRef.current;
+        if (!intro || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        gsap.fromTo(
+            intro.children,
+            { autoAlpha: 0, y: 18 },
+            {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.65,
+                stagger: 0.1,
+                ease: "power3.out",
+                scrollTrigger: {
+                    trigger: intro,
+                    start: "top 88%",
+                    once: true
+                }
+            }
+        );
+    }, { scope: introRef });
+
     const navigate = (step: 1 | -1) => {
         if (repositories.length <= PROJECTS_PER_PAGE) return;
 
@@ -88,7 +111,7 @@ export default function ProjectsGrid() {
     return (
         <Stack gap={8} width="100%" minWidth="0">
             <Flex alignItems="flex-end" justifyContent="space-between" gap={4} flexWrap="wrap" minWidth="0">
-                <Stack gap={2} minWidth="0">
+                <Stack ref={introRef} gap={2} minWidth="0">
                     <Text color="purple.300" fontSize="sm" fontWeight="bold" letterSpacing="0.14em">
                         SELECTED WORK
                     </Text>

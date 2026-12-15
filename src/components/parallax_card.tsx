@@ -1,18 +1,11 @@
 
-import { useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { Card, Stack, Heading, Text, Badge } from "@chakra-ui/react";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface ParallaxCardProps {
   title: string;
   institution: string;
   description: string;
   period: string;
-  speed?: number;
 }
 
 export default function ParallaxCard({
@@ -20,33 +13,9 @@ export default function ParallaxCard({
   institution,
   description,
   period,
-  speed = 40,
 }: ParallaxCardProps) {
-
-  const ref = useRef<HTMLDivElement>(null);
-
-  useGSAP(() => {
-    const element = ref.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.fromTo(
-      element,
-      { y: speed },
-      {
-        y: -speed,
-        ease: "none",
-        scrollTrigger: {
-          trigger: element,
-          start: "top bottom",
-          end: "bottom top",
-          scrub: 0.7
-        }
-      }
-    );
-  }, { scope: ref, dependencies: [speed], revertOnUpdate: true });
-
   return (
-    <div ref={ref}>
+    <div>
       <Card.Root
         bg="#17121F"
         border="1px solid"

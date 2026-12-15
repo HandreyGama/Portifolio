@@ -18,12 +18,14 @@ const highlights = [
 const roles = [
     "Backend Developer",
     "Python Programmer",
-    "Computer Science Student"
+    "CyberSec Student"
 ];
 
 export default function HomeSection() {
     const [roleIndex, setRoleIndex] = useState(0);
-    const [typedRole, setTypedRole] = useState("");
+    const [typedRole, setTypedRole] = useState(() =>
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ? roles[0] : ""
+    );
     const [isDeletingRole, setIsDeletingRole] = useState(false);
     const sectionRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
@@ -32,7 +34,6 @@ export default function HomeSection() {
 
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            setTypedRole(roles[0]);
             return;
         }
 
@@ -42,9 +43,10 @@ export default function HomeSection() {
         if (!isDeletingRole && typedRole === role) {
             timer = window.setTimeout(() => setIsDeletingRole(true), 1400);
         } else if (isDeletingRole && typedRole.length === 0) {
-            setIsDeletingRole(false);
-            setRoleIndex((current) => (current + 1) % roles.length);
-            return;
+            timer = window.setTimeout(() => {
+                setIsDeletingRole(false);
+                setRoleIndex((current) => (current + 1) % roles.length);
+            }, 0);
         } else {
             timer = window.setTimeout(() => {
                 setTypedRole(isDeletingRole
@@ -73,53 +75,35 @@ export default function HomeSection() {
         }
 
         gsap.fromTo(
-            content,
-            { y: 28 },
-            { y: 0, duration: 0.7, delay: 0.1, ease: "power3.out" }
+            content.children,
+            { autoAlpha: 0, y: 20 },
+            { autoAlpha: 1, y: 0, duration: 0.65, delay: 0.1, stagger: 0.1, ease: "power3.out" }
         );
         gsap.fromTo(
             imageFrame,
             { autoAlpha: 0, y: 24, scale: 0.94 },
             { autoAlpha: 1, y: 0, scale: 1, duration: 0.85, delay: 0.2, ease: "power3.out" }
         );
-        gsap.to(image, {
-            yPercent: -5,
-            ease: "none",
-            scrollTrigger: {
-                trigger: section,
-                start: "top top",
-                end: "bottom top",
-                scrub: 0.6
-            }
-        });
+        const parallaxMotion = gsap.matchMedia();
+        const addImageParallax = (yPercent: number) => {
+            gsap.to(image, {
+                yPercent,
+                force3D: true,
+                willChange: "transform",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: 0.6,
+                    invalidateOnRefresh: true
+                }
+            });
+        };
+        parallaxMotion.add("(max-width: 768px)", () => addImageParallax(-6));
+        parallaxMotion.add("(min-width: 769px)", () => addImageParallax(-12));
 
-        const pointerMotion = gsap.matchMedia();
-        pointerMotion.add("(hover: hover) and (pointer: fine)", () => {
-            gsap.set(imageFrame, { transformPerspective: 900, transformOrigin: "center center" });
-            const rotateX = gsap.quickTo(imageFrame, "rotationX", { duration: 0.4, ease: "power3.out" });
-            const rotateY = gsap.quickTo(imageFrame, "rotationY", { duration: 0.4, ease: "power3.out" });
-
-            const handlePointerMove = (event: PointerEvent) => {
-                const bounds = imageFrame.getBoundingClientRect();
-                const x = (event.clientX - bounds.left) / bounds.width;
-                const y = (event.clientY - bounds.top) / bounds.height;
-                rotateX((0.5 - y) * 7);
-                rotateY((x - 0.5) * 9);
-            };
-            const resetTilt = () => {
-                rotateX(0);
-                rotateY(0);
-            };
-
-            imageFrame.addEventListener("pointermove", handlePointerMove);
-            imageFrame.addEventListener("pointerleave", resetTilt);
-            return () => {
-                imageFrame.removeEventListener("pointermove", handlePointerMove);
-                imageFrame.removeEventListener("pointerleave", resetTilt);
-            };
-        });
-
-        return () => pointerMotion.revert();
+        return () => parallaxMotion.revert();
     }, { scope: sectionRef });
 
     return (
@@ -130,7 +114,7 @@ export default function HomeSection() {
             minWidth="0"
             minHeight={{ base: "120vh", lg: "100vh" }}
             alignItems="center"
-            direction={{ base: "column", lg: "row" }}
+            direction={{ base: "column-reverse", lg: "row" }}
             justifyContent="center"
             paddingX={{ base: "6%", lg: "10%" }}
             paddingY={{ base: "12%", lg: "5%" }}
@@ -139,7 +123,7 @@ export default function HomeSection() {
             bgRepeat="no-repeat"
             boxShadow="inset 0 -20px 30px -25px #4817dbb4"
             style={{
-                backgroundImage: `linear-gradient(90deg, rgba(8, 7, 10, 0.88), rgba(23, 18, 31, 0.48)), url(${Background})`
+                backgroundImage: `linear-gradient(90deg, rgba(8, 7, 10, 0.88), rgba(52, 16, 111, 0.48)), url(${Background})`
             }}
         >
             <Flex
@@ -151,34 +135,11 @@ export default function HomeSection() {
                 justifyContent="space-between"
                 gap={{ base: 8, lg: 12 }}
             >
-                <Box
-                    ref={imageFrameRef}
-                    order={{ base: 1, lg: 2 }}
-                    width={{ base: "min(72vw, 300px)", lg: "min(38vw, 440px)" }}
-                    aspectRatio="1"
-                    padding="3px"
-                    borderRadius="48% 52% 55% 45% / 48% 44% 56% 52%"
-                    background="linear-gradient(145deg, #A855F7, #FB7039 72%)"
-                    boxShadow="var(--shadow-glow), 0 18px 48px rgba(0, 0, 0, 0.35)"
-                    transformStyle="preserve-3d"
-                >
-                    <Image
-                        ref={imageRef}
-                        src={avatar}
-                        alt="Portrait of Handrey Gama, backend developer"
-                        width="100%"
-                        height="100%"
-                        objectFit="cover"
-                        loading="eager"
-                        borderRadius="inherit"
-                        border="2px solid"
-                        borderColor="#17121F"
-                    />
-                </Box>
+
 
                 <Stack
                     ref={contentRef}
-                    order={{ base: 2, lg: 1 }}
+                    order={{ base: 2, lg: 2 }}
                     width={{ base: "100%", lg: "58%" }}
                     minWidth="0"
                     gap={5}
@@ -189,12 +150,19 @@ export default function HomeSection() {
 
                     <Text
                         as="h1"
-                        aria-label="Backend Developer, Python Programmer, Computer Science Student"
+                        aria-label="Backend Developer, Python Programmer, CyberSec Student"
                         className="typewriter-caret"
-                        fontSize="clamp(2.6rem, 6vw, 5rem)"
+                        fontSize={{
+                            base: "clamp(2rem, 8vw, 3rem)",
+                            lg: typedRole === "Computer Science Student"
+                                ? "clamp(3rem, 5.5vw, 5rem)"
+                                : "clamp(3rem, 5.5vw, 5rem)"
+                        }}
                         fontWeight={700}
-                        lineHeight={1.02}
-                        minHeight="2.04em"
+                        lineHeight={1.08}
+                        minHeight="1.15em"
+                        width="100%"
+                        whiteSpace="nowrap"
                         fontFamily="var(--font-display)"
                     >
                         <span className="text-gradient" aria-hidden="true">{typedRole}</span>
@@ -232,14 +200,53 @@ export default function HomeSection() {
                             color="black"
                             fontWeight="bold"
                             textDecoration="none"
-                            _hover={{ bg: "gray.200", transform: "translateY(-2px)", textDecoration: "none" }}
-                            transition="transform 0.2s ease, background 0.2s ease"
+                            _hover={{ bg: "gray.200", textDecoration: "none" }}
+                            transition="background 0.2s ease"
                         >
                             View Projects
                         </Link>
                     </Flex>
+
                 </Stack>
             </Flex>
+            <Box
+                position="relative"
+                width={{ base: "min(72vw, 300px)", lg: "min(38vw, 440px)" }}
+                aspectRatio="1">
+                {/* Glow */}
+                <Box
+                    position="absolute"
+                    inset="-12px"
+                    borderRadius="inherit"
+                    background="linear-gradient(135deg, #A855F7, #FB7039)"
+                    filter="blur(35px)"
+                    opacity={0.35}
+                    zIndex={0}
+                />
+
+
+                <Box
+                    ref={imageFrameRef}
+                    position="relative"
+                    zIndex={1}
+                    width="100%"
+                    height="100%"
+                    padding="3px"
+                    borderRadius="48% 52% 55% 45% / 48% 44% 56% 52%"
+                    background="linear-gradient(145deg, #A855F7, #FB7039)"
+                    transformStyle="preserve-3d"
+                    >
+                        <Image
+                            ref={imageRef}
+                            src={avatar}
+                            alt="Portrait of Handrey Gama"
+                            width="100%"
+                            height="100%"
+                            objectFit="cover"
+                            borderRadius="inherit"
+                        />
+                    </Box>
+            </Box>
         </Flex>
     );
 }

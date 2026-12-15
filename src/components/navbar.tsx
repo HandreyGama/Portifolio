@@ -1,5 +1,9 @@
 import { Box, Flex, Link, Text } from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(useGSAP);
 
 const links = [
     { href: "#home", id: "home", label: "Home" },
@@ -10,7 +14,19 @@ const links = [
 ];
 
 export default function Navbar() {
+    const navRef = useRef<HTMLDivElement>(null);
     const [activeSection, setActiveSection] = useState("home");
+
+    useGSAP(() => {
+        const nav = navRef.current;
+        if (!nav || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        gsap.fromTo(
+            nav.children,
+            { autoAlpha: 0, y: -10 },
+            { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.08, ease: "power3.out" }
+        );
+    }, { scope: navRef });
 
     useEffect(() => {
         const sections = links
@@ -51,6 +67,7 @@ export default function Navbar() {
 
     return (
         <Flex
+            ref={navRef}
             as="nav"
             aria-label="Main navigation"
             fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
@@ -90,7 +107,8 @@ export default function Navbar() {
                         fontWeight={activeSection === id ? "semibold" : "normal"}
                         fontSize="sm"
                         whiteSpace="nowrap"
-                        _hover={{ color: "purple.200", textDecoration: "none" }}
+                        transition="ease-in-out"
+                        _hover={{ color: "purple.200", textDecorationColor:"orange.400" }}
                         _focusVisible={{ boxShadow: "var(--focus-ring)", borderRadius: "sm" }}
                     >
                         {label}

@@ -38,8 +38,25 @@ export default function AboutSection() {
                 <Flex width={{ base: "100%", lg: "55%" }} order={{ base: 2, lg: 1 }} alignItems="center" justifyContent="center">
                     <VStack width="100%" alignItems="flex-start" gap={4} padding={{ base: 2, md: 6 }}>
                         <Reveal>
-                            <Text fontWeight="semibold" color="white" fontSize="2xl" fontFamily="var(--font-display)">
-                                I learn best by building real things and studying how they work underneath.
+                            <Text
+                                fontWeight="medium"
+                                color="white"
+                                fontSize="2xl"
+                                lineHeight="1.5"
+                                fontFamily="var(--font-display)"
+                            >
+                                I learn best by building real things and studying how they work{" "}
+                                <Text
+                                    as="span"
+                                    fontFamily="'Caveat', cursive"
+                                    fontWeight="600"
+                                    fontSize="4xl"
+                                    color="#d655cf"
+                                    verticalAlign="baseline"
+                                    lineHeight="1"
+                                >
+                                    underneath.
+                                </Text>
                             </Text>
                             <Text color="gray.300" lineHeight="1.8">
                                 I&apos;m a developer who likes to understand technology below the surface. I&apos;m especially drawn to operating systems, computer architecture, networks, and security.

@@ -41,12 +41,12 @@ export default function EducationTimeline() {
             mb={16}
             alignItems="center"
           >
-            <GridItem gridColumn={{base:"2",lg:item.side === "left" ? "1" : "3"}} gridRow="1">
+            <GridItem
+              gridColumn={{base:"2",lg:item.side === "left" ? "1" : "3"}}
+              gridRow="1"
+            >
               {item.side === "left" && (
-                <ParallaxCard
-                  {...item}
-                  speed={35}
-                />
+                <ParallaxCard {...item} />
               )}
             </GridItem>
 
@@ -64,10 +64,7 @@ export default function EducationTimeline() {
 
             {item.side === "right" && (
               <GridItem gridColumn={{base:"2",lg:"3"}} gridRow="1">
-                <ParallaxCard
-                  {...item}
-                  speed={55}
-                />
+                <ParallaxCard {...item} />
               </GridItem>
             )}
           </Grid>

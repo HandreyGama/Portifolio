@@ -2,57 +2,41 @@
 import { Box } from "@chakra-ui/react";
 import { useRef } from "react";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function TimelineLine() {
   const trackRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
-    const line = lineRef.current;
     const track = trackRef.current;
+    const line = lineRef.current;
     const trigger = track?.parentElement;
-    if (!line || !track || !trigger) return;
+    if (!track || !line || !trigger) return;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.set(line, { scaleY: 1 });
       return;
     }
 
-    gsap.set(line, { scaleY: 0, transformOrigin: "top center" });
-    const setProgress = gsap.quickSetter(line, "scaleY");
-    let frame = 0;
-    let active = true;
-    const updateProgress = () => {
-      frame = 0;
-      if (!active) return;
-
-      const bounds = trigger.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-      const progress = gsap.utils.clamp(
-        0,
-        1,
-        (viewportHeight * 0.85 - bounds.top) / (bounds.height + viewportHeight * 0.5)
-      );
-      setProgress(progress);
-    };
-    const scheduleUpdate = () => {
-      if (frame === 0) frame = requestAnimationFrame(updateProgress);
-    };
-
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-    scheduleUpdate();
-    void document.fonts.ready.then(scheduleUpdate);
-
-    return () => {
-      active = false;
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleUpdate);
-      if (frame !== 0) cancelAnimationFrame(frame);
-    };
+    gsap.fromTo(
+      line,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger,
+          start: "top 85%",
+          end: "bottom 15%",
+          scrub: 0.7,
+          invalidateOnRefresh: true
+        }
+      }
+    );
   }, { scope: trackRef });
 
   return (
@@ -63,12 +47,13 @@ export default function TimelineLine() {
       top="0"
       bottom="0"
       width="3px"
-      transform={{base:"none",lg:"translateX(-50%)"}}
+      transform="translateX(-50%)"
       bg="whiteAlpha.200"
       borderRadius="full"
     >
       <Box
         ref={lineRef}
+        className="education-timeline-progress"
         width="100%"
         height="100%"
         bg="#A855F7"
